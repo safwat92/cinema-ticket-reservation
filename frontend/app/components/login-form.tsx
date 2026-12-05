@@ -22,8 +22,9 @@ import type z from "zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod/dist/zod.js";
 import { useState } from "react";
+import { useAuth } from "~/AuthContext";
 
-type formFields = z.infer<typeof loginSchema>;
+export type formFields = z.infer<typeof loginSchema>;
 
 let defaultValues: formFields;
 
@@ -49,39 +50,18 @@ export function LoginForm({
     });
     const [passwordVisible, setPasswordVisible] = useState(false);
     const navigate = useNavigate();
+    const { login} = useAuth();
 
     const onSubmit: SubmitHandler<formFields> = async (
         formData: formFields,
     ) => {
-        console.log(formData);
         try {
-            const response = await fetch(
-                import.meta.env.VITE_API_URL + "/login",
-                {
-                    method: "POST",
-                    credentials: "include",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify(formData),
-                },
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                setError("root", {
-                    type: "manual",
-                    message: data.message,
-                });
-                return;
-            }
-
-            return navigate("/", { replace: true });
-        } catch (error) {
+            await login(formData);
+            navigate("/", { replace: true });
+        } catch (error: any) {
             setError("root", {
                 type: "manual",
-                message: "An unexpected error occurred. Please try again.",
+                message: error.message || "An unexpected error occurred. Please try again.",
             });
         }
     };

@@ -21,6 +21,7 @@ import { registerSchema } from "@validators/RegisterValidator";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router";
+import { useAuth } from "~/AuthContext";
 
 type formFields = z.infer<typeof registerSchema>;
 
@@ -47,38 +48,18 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
     });
     const [passwordVisible, setPasswordVisible] = useState(false);
     const navigate = useNavigate();
+    const auth = useAuth();
 
     const onSubmit: SubmitHandler<formFields> = async (
         formData: formFields,
     ) => {
         try {
-            const response = await fetch(
-                import.meta.env.VITE_API_URL + "/register",
-                {
-                    method: "POST",
-                    credentials: "include",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify(formData),
-                },
-            );
-
-            const data = await response.json();
-
-            if (!data.success) {
-                setError("root", {
-                    type: "manual",
-                    message: data.message,
-                });
-                return;
-            }
-
+            await auth.register(formData);
             return navigate("/", { replace: true });
-        } catch (error) {
+        } catch (error: any) {
             setError("root", {
                 type: "manual",
-                message: "An error occurred. Please try again.",
+                message: error.message || "An error occurred. Please try again.",
             });
         }
     };

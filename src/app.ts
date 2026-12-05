@@ -48,7 +48,7 @@ sgMail.setApiKey(process.env.SENDGRID_API_KEY!)
 // initialize global rate limiter
 const rateLimter = rateLimit({
   windowMs: 5 * 60 * 1000,
-  limit: 50,
+  limit: 50,    
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { success: false, message: 'Too many requests. Please try again after 5 minutes.' }
