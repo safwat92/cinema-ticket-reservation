@@ -5,7 +5,7 @@ import express, {
 } from "express";
 import { registerSchema } from "../../validators/RegisterValidator.ts";
 import { validate } from "../middleware/validate.ts";
-import { register, login, forgotPassword, verifyPassword, resetPassword, logout } from "../controllers/auth.ts";
+import { register, login, forgotPassword, verifyPassword, resetPassword, logout, authCheck } from "../controllers/auth.ts";
 import { loginSchema } from "../../validators/loginValidator.ts";
 import { forgetPasswordShceme } from "../../validators/forgotPasswordValidator.ts";
 import { verifyPasswordScheme } from "../../validators/verifyPasswordValidator.ts";
@@ -30,5 +30,6 @@ router.post("/reset-password", validate(resetPasswordScheme), resetPassword);
 
 router.post("/logout", isAuth, logout);
 
+router.get("/me", isAuth, authCheck);
 
 export default router;

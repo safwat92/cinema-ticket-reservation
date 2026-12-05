@@ -155,14 +155,22 @@ describe("auth", () => {
             email: "otp@test.com",
         });
 
-        const updatedUser = await User.findOne({ where: { email: "otp@test.com" } });
+        const updatedUser = await User.findOne({
+            where: { email: "otp@test.com" },
+        });
 
         expect(res.status).to.eq(200);
         expect(res.body.success).to.be.true;
         expect(sendStub.calledOnce).to.be.true;
-        expect(updatedUser?.passwordVerfication).to.be.a("string").with.lengthOf(6);
-        expect(updatedUser?.passwordVerficationExpirationDate).to.be.an.instanceOf(Date);
-        expect(updatedUser?.passwordVerficationExpirationDate!.getTime()).to.be.greaterThan(Date.now());
+        expect(updatedUser?.passwordVerfication)
+            .to.be.a("string")
+            .with.lengthOf(6);
+        expect(
+            updatedUser?.passwordVerficationExpirationDate,
+        ).to.be.an.instanceOf(Date);
+        expect(
+            updatedUser?.passwordVerficationExpirationDate!.getTime(),
+        ).to.be.greaterThan(Date.now());
     });
 
     it("should return 400 when email provider fails to send OTP", async () => {
@@ -192,7 +200,9 @@ describe("auth", () => {
             password: "hashedPassword",
             full_name: "Verify User",
             passwordVerfication: "123456",
-            passwordVerficationExpirationDate: new Date(Date.now() + 15 * 60 * 1000),
+            passwordVerficationExpirationDate: new Date(
+                Date.now() + 15 * 60 * 1000,
+            ),
         });
 
         const res = await request(app).post("/verify-password").send({
@@ -239,7 +249,9 @@ describe("auth", () => {
             password: oldHash,
             full_name: "Reset User",
             passwordVerfication: "654321",
-            passwordVerficationExpirationDate: new Date(Date.now() + 15 * 60 * 1000),
+            passwordVerficationExpirationDate: new Date(
+                Date.now() + 15 * 60 * 1000,
+            ),
         });
 
         const res = await request(app).post("/reset-password").send({
@@ -248,7 +260,9 @@ describe("auth", () => {
             password: newPlain,
         });
 
-        const updatedUser = await User.findOne({ where: { email: "reset@test.com" } });
+        const updatedUser = await User.findOne({
+            where: { email: "reset@test.com" },
+        });
 
         expect(res.status).to.eq(200);
         expect(res.body).to.deep.eq({
@@ -258,7 +272,8 @@ describe("auth", () => {
         expect(updatedUser?.passwordVerfication).to.be.null;
         expect(updatedUser?.passwordVerficationExpirationDate).to.be.null;
         expect(updatedUser?.password).to.not.equal(oldHash);
-        expect(await bcrypt.compare(newPlain, updatedUser!.password)).to.be.true;
+        expect(await bcrypt.compare(newPlain, updatedUser!.password)).to.be
+            .true;
     });
 
     it("should reject setting the same old password", async () => {
@@ -270,7 +285,9 @@ describe("auth", () => {
             password: sameHash,
             full_name: "Same Pass User",
             passwordVerfication: "111222",
-            passwordVerficationExpirationDate: new Date(Date.now() + 15 * 60 * 1000),
+            passwordVerficationExpirationDate: new Date(
+                Date.now() + 15 * 60 * 1000,
+            ),
         });
 
         const res = await request(app).post("/reset-password").send({
@@ -310,5 +327,27 @@ describe("auth", () => {
             success: true,
             message: "logged out successfully!",
         });
+    });
+
+    it("should check user is authenticted with sessionId and return user data", async () => {
+        const hashedPassword = await bcrypt.hash("1234", 10);
+
+        const user = await User.create({
+            email: "test@test.com",
+            password: hashedPassword,
+            full_name: "test",
+        });
+
+        const agent = request.agent(app);
+
+        await agent
+            .post("/login")
+            .send({
+                email: "test@test.com",
+                password: "1234",
+            })
+            .expect(200);
+
+        await agent.get("/me").expect(200);
     });
 });

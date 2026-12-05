@@ -177,3 +177,18 @@ export const logout = async (req: Request, res: Response) => {
         message: "logged out successfully!",
     });
 };
+
+export const authCheck = async (req: Request, res: Response) => {
+    const userId = req.session.userId;
+
+    const user = await User.findByPk(userId, {
+        attributes: ["id", "full_name", "email"],
+    });
+
+    if (!user) throw new AppError("User not found!", 404);
+
+    return res.json({
+        success: true,
+        user,
+    });
+}
